@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Ride Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://apis.mapmyindia.com/advancedmaps/v1/imdwdalssqzjypapqzuuubyfkjtkqrtkgskn/map_load?v=1.5"></script>
+<script>
+window.addEventListener('load', () => {
+  console.log('MapmyIndia:', typeof MapmyIndia);
+  console.log('mappls:', typeof mappls);
+  if (typeof mappls !== 'undefined' && typeof MapmyIndia === 'undefined') {
+    window.MapmyIndia = mappls;
+  }
+});
+</script>
+<style>
+  :root {
+    --bg-deep: #080C14;
+    --bg-surface: #0E1520;
+    --bg-card: #131C2E;
+    --bg-hover: #1A2540;
+    --accent: #FF5C28;
+    --accent-glow: rgba(255,92,40,0.25);
+    --accent2: #00D4FF;
+    --accent2-glow: rgba(0,212,255,0.2);
+    --green: #00E87A;
+    --green-glow: rgba(0,232,122,0.2);
+    --yellow: #FFD23F;
+    --red: #FF3B5C;
+    --text-primary: #F0F4FF;
+    --text-secondary: #7A8BAD;
+    --text-muted: #3D4F6B;
+    --border: rgba(255,255,255,0.07);
+    --border-active: rgba(255,92,40,0.4);
+    --map-overlay: rgba(8,12,20,0.88);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-display: 'Rajdhani', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-deep); color: var(--text-primary); font-family: var(--font-body); }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+  input { font-family: inherit; }
+
+  /* ─── LANDING PAGE ─── */
+  #landing {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--bg-deep);
+    position: relative; overflow: hidden;
+  }
+  .landing-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,92,40,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(0,212,255,0.08) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 40px);
+    pointer-events: none;
+  }
+  .landing-grid-lines {
+    position: absolute; inset: 0;
+    background: 
+      linear-gradient(to bottom, var(--bg-deep) 0%, transparent 15%, transparent 85%, var(--bg-deep) 100%),
+      linear-gradient(to right, var(--bg-deep) 0%, transparent 5%, transparent 95%, var(--bg-deep) 100%);
+    pointer-events: none;
+  }
+  .landing-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; max-width: 480px; width: 90%; padding: 0 20px;
+  }
+  .logo-mark {
+    width: 64px; height: 64px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .logo-mark svg { width: 64px; height: 64px; }
+  .logo-ring {
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    animation: ring-pulse 2.5s ease-in-out infinite;
+    opacity: 0.4;
+  }
+  @keyframes ring-pulse {
+    0%,100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.15); opacity: 0.1; }
+  }
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 48px; font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #FFFFFF 30%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .brand-tagline {
+    font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-secondary); margin-bottom: 48px;
+    font-weight: 500;
+  }
+  .landing-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px; width: 100%;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .landing-section-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 4px; font-weight: 700;
+  }
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: var(--accent);
+    color: white; border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-size: 18px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: var(--transition);
+    box-shadow: 0 4px 24px var(--accent-glow);
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.12), transparent);
+    pointer-events: none;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(255,92,40,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text-muted); font-size: 11px; letter-spacing: 0.1em;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .join-row {
+    display: flex; gap: 8px;
+  }
+  .code-input {
+    flex: 1; background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    color: var(--text-primary);
+    font-family: var(--font-mono); font-size: 16px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    transition: var(--transition);
+    outline: none;
+  }
+  .code-input::placeholder { color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; }
+  .code-input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px var(--accent2-glow); }
+  .btn-join {
+    padding: 12px 20px;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    color: var(--accent2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: var(--transition);
+  }
+  .btn-join:hover { border-color: var(--accent2); background: rgba(0,212,255,0.08); }
+  .landing-version {
+    position: absolute; bottom: 20px;
+    font-size: 11px; color: var(--text-muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── SESSION PAGE ─── */
+  #session {
+    width: 100%; height: 100%;
+    display: none; flex-direction: column;
+    position: relative; overflow: hidden;
+    background: var(--bg-deep);
+  }
+  #session.active { display: flex; }
+
+  /* MAP */
+  #map-container {
+    position: absolute; inset: 0;
+    z-index: 0;
+  }
+  #map {
+    width: 100%; height: 100%;
+    background: #0d1521;
+  }
+  /* MapMyIndia mock tiles styled dark */
+  .map-mock-bg {
+    width: 100%; height: 100%;
+    background: 
+      radial-gradient(ellipse 60% 40% at 30% 60%, rgba(0,40,80,0.6) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 70% 30%, rgba(0,30,60,0.4) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.015) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.015) 60px),
+      linear-gradient(170deg, #0a1220 0%, #060e1a 40%, #080c14 100%);
+    position: relative; overflow: hidden;
+  }
+  .map-road-h { position:absolute; background:rgba(255,255,255,0.06); }
+  .map-road-v { position:absolute; background:rgba(255,255,255,0.06); }
+  .map-road-main { background:rgba(255,200,100,0.1); }
+
+  /* TOP OVERLAY */
+  .top-overlay {
+    position: absolute; top: 0; left: 0; right: 0;
+    z-index: 20;
+    padding: 12px 12px 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* GROUP HEADER */
+  .group-header {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+  }
+  .back-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+    border-radius: 8px;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .group-info { flex: 1; min-width: 0; }
+  .group-name {
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 700; letter-spacing: 0.05em;
+    color: var(--text-primary); line-height: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .group-meta {
+    display: flex; align-items: center; gap: 8px; margin-top: 2px;
+  }
+  .group-code {
+    font-family: var(--font-mono);
+    font-size: 11px; color: var(--accent2);
+    letter-spacing: 0.1em;
+  }
+  .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text-muted); }
+  .rider-count { font-size: 11px; color: var(--text-secondary); }
+  .header-actions {
+    display: flex; gap: 6px; flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    position: relative;
+  }
+  .icon-btn:hover { border-color: rgba(255,255,255,0.15); color: var(--text-primary); }
+  .icon-btn.active { background: rgba(255,92,40,0.15); border-color: var(--border-active); color: var(--accent); }
+  .icon-btn.danger { color: var(--red); }
+  .icon-btn.danger:hover { background: rgba(255,59,92,0.15); border-color: rgba(255,59,92,0.4); }
+  .badge {
+    position: absolute; top: -4px; right: -4px;
+    width: 16px; height: 16px;
+    background: var(--red); border-radius: 50%;
+    font-size: 9px; font-weight: 700; color: white;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* SEARCH BAR */
+  .search-bar-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    text-align: left; width: 100%;
+    transition: var(--transition);
+  }
+  .search-bar-btn:hover { border-color: rgba(255,255,255,0.12); }
+  .search-bar-btn .search-icon { color: var(--accent); flex-shrink: 0; }
+  .search-bar-text { flex: 1; }
+  .search-bar-label {
+    font-size: 13px; color: var(--text-secondary);
+    display: block; line-height: 1;
+  }
+  .search-bar-dest {
+    font-size: 13px; color: var(--text-primary); font-weight: 500;
+    display: none;
+  }
+  .search-bar-dest.visible { display: block; }
+
+  /* NAV BANNER */
+  .nav-banner {
+    display: none;
+    background: var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    flex-direction: column; gap: 4px;
+    box-shadow: 0 8px 32px var(--accent-glow);
+  }
+  .nav-banner.active { display: flex; }
+  .nav-banner-main {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .nav-arrow {
+    width: 44px; height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.2); border-radius: 10px;
+  }
+  .nav-banner-info { flex: 1; }
+  .nav-turn-dist {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 700; line-height: 1;
+    color: white;
+  }
+  .nav-street { font-size: 13px; color: rgba(255,255,255,0.85); }
+  .nav-then {
+    font-size: 11px; color: rgba(255,255,255,0.7);
+    display: flex; align-items: center; gap: 6px;
+    padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.15);
+  }
+
+  /* RIGHT FLOATING BUTTONS */
+  .right-float {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .float-btn {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    font-size: 11px; font-family: var(--font-mono);
+    flex-direction: column; gap: 2px;
+  }
+  .float-btn:hover { border-color: rgba(255,255,255,0.15); color: var(--text-primary); }
+  .float-btn.active { background: rgba(0,212,255,0.12); border-color: rgba(0,212,255,0.4); color: var(--accent2); }
+  .float-label { font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .zoom-btn { width: 44px; height: 22px; border-radius: 0; }
+  .zoom-btn:first-child { border-radius: 10px 10px 0 0; }
+  .zoom-btn:last-child { border-radius: 0 0 10px 10px; margin-top: 0; }
+  .zoom-pair { display: flex; flex-direction: column; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .zoom-pair button {
+    width: 44px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    color: var(--text-secondary);
+    transition: var(--transition); font-size: 18px;
+  }
+  .zoom-pair button:first-child { border-bottom: 1px solid var(--border); }
+  .zoom-pair button:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+  /* ETA PILL on map */
+  .eta-pill {
+    position: absolute; bottom: 200px; left: 50%; transform: translateX(-50%);
+    z-index: 10;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    display: none; align-items: center; gap: 8px;
+    backdrop-filter: blur(12px);
+    white-space: nowrap;
+  }
+  .eta-pill.visible { display: flex; }
+  .eta-pill-time { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .eta-pill-dist { font-size: 12px; color: var(--text-secondary); }
+
+  /* RIDER MARKERS */
+  .rider-marker {
+    position: absolute;
+    width: 36px; height: 36px;
+    transform: translate(-50%, -50%);
+    cursor: pointer; z-index: 5;
+  }
+  .rider-marker-inner {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg-card);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 13px; font-weight: 700;
+    color: var(--text-primary);
+    box-shadow: 0 0 12px var(--accent-glow);
+    transition: var(--transition);
+  }
+  .rider-marker.self .rider-marker-inner {
+    background: var(--accent); color: white;
+    animation: self-pulse 2s ease-in-out infinite;
+  }
+  @keyframes self-pulse {
+    0%,100% { box-shadow: 0 0 12px var(--accent-glow); }
+    50% { box-shadow: 0 0 24px rgba(255,92,40,0.5); }
+  }
+  .rider-marker.other .rider-marker-inner { border-color: var(--accent2); box-shadow: 0 0 10px var(--accent2-glow); }
+  .rider-popup {
+    position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 12px;
+    min-width: 120px; text-align: center;
+    display: none; z-index: 6;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .rider-popup.open { display: block; }
+  .rider-popup-name { font-weight: 700; font-size: 13px; }
+  .rider-popup-stats { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .rider-popup-arrow {
+    position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 6px;
+    background: var(--bg-card); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  /* ROUTE LINE (SVG overlay) */
+  #route-svg {
+    position: absolute; inset: 0; z-index: 3;
+    pointer-events: none;
+    display: none;
+  }
+  #route-svg.visible { display: block; }
+
+  /* BOTTOM OVERLAY */
+  .bottom-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    z-index: 20;
+    padding: 0 12px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex; align-items: center; gap: 0;
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stat-item {
+    flex: 1; padding: 10px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 17px; font-weight: 700; line-height: 1;
+    color: var(--text-primary); white-space: nowrap;
+  }
+  .stat-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--text-muted); white-space: nowrap;
+  }
+  .stat-item.speed .stat-value { color: var(--green); }
+  .stat-item.eta .stat-value { color: var(--accent2); }
+
+  /* ROUTE PANEL */
+  .route-panel {
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: none; flex-direction: column; gap: 12px;
+    animation: slide-up 0.3s ease;
+  }
+  .route-panel.visible { display: flex; }
+  @keyframes slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .route-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .route-panel-dest {
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 700; color: var(--text-primary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
+  }
+  .route-panel-close {
+    color: var(--text-muted); padding: 4px; transition: var(--transition);
+  }
+  .route-panel-close:hover { color: var(--text-primary); }
+  .route-modes {
+    display: flex; gap: 6px;
+  }
+  .mode-btn {
+    flex: 1; padding: 8px 6px;
+    background: var(--bg-hover); border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--text-secondary);
+    transition: var(--transition); text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .mode-btn.active { background: rgba(255,92,40,0.12); border-color: var(--border-active); color: var(--accent); }
+  .route-info-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .route-eta-big {
+    font-family: var(--font-display);
+    font-size: 32px; font-weight: 700; color: var(--text-primary); line-height: 1;
+  }
+  .route-dist-big { font-size: 15px; color: var(--text-secondary); }
+  .route-tag {
+    margin-left: auto; background: rgba(0,232,122,0.15);
+    border: 1px solid rgba(0,232,122,0.3);
+    color: var(--green);
+    border-radius: 6px; padding: 3px 8px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .route-actions {
+    display: flex; gap: 8px;
+  }
+  .btn-go {
+    flex: 2; padding: 13px;
+    background: var(--accent);
+    color: white; border-radius: var(--radius);
+    font-family: var(--font-display); font-size: 18px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    transition: var(--transition);
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+  .btn-go:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,92,40,0.4); }
+  .btn-secondary {
+    flex: 1; padding: 13px;
+    background: var(--bg-hover); border: 1px solid var(--border);
+    color: var(--text-secondary); border-radius: var(--radius);
+    font-size: 13px; font-weight: 600;
+    transition: var(--transition);
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.15); color: var(--text-primary); }
+
+  /* QUICK ACTIONS */
+  .quick-actions {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .quick-actions::-webkit-scrollbar { display: none; }
+  .qa-btn {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 6px;
+    background: var(--map-overlay);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .qa-btn:hover { border-color: rgba(255,255,255,0.15); color: var(--text-primary); }
+  .qa-btn.sos { color: var(--red); }
+  .qa-btn.sos:hover { background: rgba(255,59,92,0.12); border-color: rgba(255,59,92,0.4); }
+  .qa-btn.wait { color: var(--yellow); }
+  .qa-btn.wait:hover { background: rgba(255,210,63,0.1); border-color: rgba(255,210,63,0.4); }
+
+  /* SEARCH OVERLAY */
+  .search-overlay {
+    position: absolute; inset: 0; z-index: 50;
+    background: var(--bg-deep);
+    display: none; flex-direction: column;
+    animation: fade-in 0.2s ease;
+  }
+  .search-overlay.open { display: flex; }
+  @keyframes fade-in {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  .search-overlay-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 12px 0;
+  }
+  .search-close {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary); border-radius: 10px;
+    transition: var(--transition); flex-shrink: 0;
+  }
+  .search-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .search-input-wrap {
+    flex: 1; position: relative;
+  }
+  .search-input {
+    width: 100%; padding: 11px 14px 11px 40px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text-primary);
+    font-size: 15px; outline: none; transition: var(--transition);
+  }
+  .search-input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px var(--accent2-glow); }
+  .search-input-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none;
+  }
+  .search-tabs {
+    display: flex; padding: 12px 12px 0; gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-tab {
+    flex: 1; padding: 8px; text-align: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); border-bottom: 2px solid transparent;
+    transition: var(--transition);
+  }
+  .search-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .search-results {
+    flex: 1; overflow-y: auto; padding: 8px 12px;
+  }
+  .search-result-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: var(--transition);
+    border-bottom: 1px solid var(--border);
+  }
+  .search-result-item:last-child { border-bottom: none; }
+  .search-result-item:hover { background: var(--bg-hover); }
+  .search-result-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: var(--bg-hover); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+  }
+  .search-result-text { flex: 1; min-width: 0; }
+  .search-result-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .search-result-addr { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-result-dist { font-size: 11px; color: var(--text-muted); flex-shrink: 0; font-family: var(--font-mono); }
+  .search-category-header {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--text-muted); font-weight: 700; padding: 12px 0 6px;
+  }
+
+  /* RIDERS PANEL */
+  .riders-panel {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 280px; z-index: 30;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .riders-panel.open { transform: translateX(0); }
+  .panel-header {
+    padding: 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-family: var(--font-display); font-size: 16px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .panel-close {
+    color: var(--text-muted); transition: var(--transition);
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+  }
+  .panel-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .riders-list { flex: 1; overflow-y: auto; padding: 8px; }
+  .rider-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    transition: var(--transition); cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .rider-item:hover { background: var(--bg-hover); border-color: var(--border); }
+  .rider-avatar {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 15px; font-weight: 700;
+    position: relative;
+  }
+  .rider-avatar.self { background: var(--accent); color: white; }
+  .rider-avatar.other1 { background: rgba(0,212,255,0.2); color: var(--accent2); border: 1.5px solid rgba(0,212,255,0.4); }
+  .rider-avatar.other2 { background: rgba(0,232,122,0.2); color: var(--green); border: 1.5px solid rgba(0,232,122,0.4); }
+  .rider-avatar.other3 { background: rgba(255,210,63,0.2); color: var(--yellow); border: 1.5px solid rgba(255,210,63,0.4); }
+  .rider-online-dot {
+    position: absolute; bottom: 0; right: 0;
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid var(--bg-surface);
+  }
+  .rider-online-dot.online { background: var(--green); }
+  .rider-online-dot.offline { background: var(--text-muted); }
+  .rider-details { flex: 1; min-width: 0; }
+  .rider-name { font-size: 14px; font-weight: 600; }
+  .rider-stats-row { display: flex; gap: 8px; margin-top: 2px; align-items: center; }
+  .rider-stat { font-size: 10px; color: var(--text-secondary); display: flex; align-items: center; gap: 3px; }
+  .rider-role { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+  .rider-role.leader { background: rgba(255,92,40,0.15); color: var(--accent); }
+
+  /* CHAT PANEL */
+  .chat-panel {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 300px; z-index: 30;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    display: flex; flex-direction: column;
+  }
+  .chat-panel.open { transform: translateX(0); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-msg { max-width: 85%; }
+  .chat-msg.me { align-self: flex-end; }
+  .chat-msg.other { align-self: flex-start; }
+  .chat-bubble {
+    padding: 8px 12px; border-radius: 12px;
+    font-size: 13px; line-height: 1.4;
+  }
+  .chat-msg.me .chat-bubble { background: var(--accent); color: white; border-radius: 12px 12px 2px 12px; }
+  .chat-msg.other .chat-bubble { background: var(--bg-card); color: var(--text-primary); border-radius: 12px 12px 12px 2px; }
+  .chat-sender { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+  .chat-input-row { 
+    display: flex; gap: 8px; padding: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .chat-input {
+    flex: 1; padding: 10px 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 20px; color: var(--text-primary); font-size: 13px; outline: none;
+    transition: var(--transition);
+  }
+  .chat-input:focus { border-color: var(--accent2); }
+  .chat-send {
+    width: 36px; height: 36px;
+    background: var(--accent); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; flex-shrink: 0; align-self: flex-end;
+    transition: var(--transition);
+  }
+  .chat-send:hover { transform: scale(1.05); }
+
+  /* WAYPOINT PANEL */
+  .waypoint-panel {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    z-index: 40;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    padding: 16px;
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    max-height: 60%;
+    display: flex; flex-direction: column;
+  }
+  .waypoint-panel.open { transform: translateY(0); }
+  .wp-list { flex: 1; overflow-y: auto; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .wp-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: var(--radius-sm);
+    background: var(--bg-card); border: 1px solid var(--border);
+  }
+  .wp-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .wp-name { flex: 1; font-size: 13px; font-weight: 600; }
+  .wp-type { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .wp-remove { color: var(--text-muted); transition: var(--transition); padding: 4px; }
+  .wp-remove:hover { color: var(--red); }
+
+  /* TOAST */
+  .toast-container {
+    position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 10px 18px;
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    display: flex; align-items: center; gap: 8px;
+    animation: toast-in 0.3s ease, toast-out 0.3s ease 2.5s forwards;
+    white-space: nowrap;
+  }
+  .toast.sos { border-color: rgba(255,59,92,0.5); color: var(--red); }
+  .toast.wait { border-color: rgba(255,210,63,0.4); color: var(--yellow); }
+  .toast.info { color: var(--accent2); border-color: rgba(0,212,255,0.3); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toast-out { from { opacity: 1; } to { opacity: 0; pointer-events: none; } }
+
+  /* ARRIVED */
+  .arrived-overlay {
+    position: absolute; inset: 0; z-index: 60;
+    background: rgba(8,12,20,0.92);
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  .arrived-overlay.open { display: flex; }
+  .arrived-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; text-align: center;
+    max-width: 320px; width: 90%;
+    animation: slide-up 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .arrived-icon { font-size: 48px; margin-bottom: 12px; }
+  .arrived-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  .arrived-sub { font-size: 13px; color: var(--text-secondary); }
+
+  /* LOADING */
+  .loading-indicator {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 5; display: none;
+  }
+  .loading-indicator.visible { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* COMPASS */
+  .compass {
+    position: absolute; top: 50%; right: 68px;
+    transform: translateY(-50%);
+    z-index: 20;
+  }
+  .compass-inner {
+    width: 36px; height: 36px;
+    background: var(--map-overlay); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: var(--transition);
+  }
+  .compass-inner:hover { border-color: rgba(255,255,255,0.2); }
+  .compass-n { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--red); transition: transform 0.3s ease; display: block; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LANDING PAGE
+════════════════════════════════════════════ -->
+<div id="landing">
+  <div class="landing-bg"></div>
+  <div class="landing-grid-lines"></div>
+
+  <div class="landing-content">
+    <div class="logo-mark">
+      <div class="logo-ring"></div>
+      <svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="rgba(255,92,40,0.3)" stroke-width="1"/>
+        <path d="M20 44 L32 20 L44 44" stroke="#FF5C28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="20" r="4" fill="#FF5C28"/>
+        <circle cx="20" cy="44" r="3" fill="rgba(255,92,40,0.5)"/>
+        <circle cx="44" cy="44" r="3" fill="rgba(255,92,40,0.5)"/>
+        <path d="M22 40 Q32 28 42 40" stroke="rgba(0,212,255,0.6)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="brand-name">Ride Together</div>
+    <div class="brand-tagline">Group rides · Live tracking · Navigation</div>
+
+    <div class="landing-card">
+      <div class="landing-section-label">New ride</div>
+      <button class="btn-primary" id="createRideBtn">
+        ⚡ Start New Group
+      </button>
+
+      <div class="divider">or join existing</div>
+
+      <div class="landing-section-label">Join a ride</div>
+      <div class="join-row">
+        <input class="code-input" id="codeInput" placeholder="CODE" maxlength="6" />
+        <button class="btn-join" id="joinBtn">Join →</button>
+      </div>
+    </div>
+  </div>
+  <div class="landing-version">v0.9.0 · BETA · MapMyIndia</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SESSION PAGE
+════════════════════════════════════════════ -->
+<div id="session">
+
+  <!-- MAP -->
+  <div id="map-container">
+    <!-- Real MapMyIndia map renders here -->
+    <div id="map" style="width:100%;height:100%;"></div>
+    <!-- Rider markers (absolutely positioned over map) -->
+    <div id="riders-on-map"></div>
+    <!-- Loading -->
+    <div class="loading-indicator" id="loadingIndicator">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- ETA PILL -->
+  <div class="eta-pill" id="etaPill">
+    <span class="eta-pill-time" id="etaTime">—</span>
+    <span style="color:var(--text-muted)">·</span>
+    <span class="eta-pill-dist" id="etaDist">—</span>
+    <span style="color:var(--text-muted)">·</span>
+    <span class="eta-pill-dist" id="etaArrival">—</span>
+  </div>
+
+  <!-- COMPASS -->
+  <div class="compass">
+    <div class="compass-inner" id="compassBtn" title="Toggle north/heading up">
+      <span class="compass-n" id="compassN">N</span>
+    </div>
+  </div>
+
+  <!-- TOP OVERLAY -->
+  <div class="top-overlay">
+    <!-- Group header -->
+    <div class="group-header">
+      <button class="back-btn" id="backBtn" title="Back to home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="group-info">
+        <div class="group-name" id="groupName">Sunday Morning Ride</div>
+        <div class="group-meta">
+          <span class="group-code" id="groupCode">DEMO01</span>
+          <span class="dot-sep"></span>
+          <span class="rider-count" id="riderCount">4 riders online</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="voiceBtn" title="Voice chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="chatBtn" title="Group chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <div class="badge" id="chatBadge" style="display:none">2</div>
+        </button>
+        <button class="icon-btn" id="ridersBtn" title="Riders">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search bar -->
+    <button class="search-bar-btn" id="searchBarBtn">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <div class="search-bar-text">
+        <span class="search-bar-label" id="searchBarLabel">Search for a place or address</span>
+        <span class="search-bar-dest" id="searchBarDest"></span>
+      </div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--text-muted)">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+
+    <!-- Nav banner -->
+    <div class="nav-banner" id="navBanner">
+      <div class="nav-banner-main">
+        <div class="nav-arrow" id="navArrow">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="12 5 12 19"/><polyline points="19 12 12 5 5 12"/>
+          </svg>
+        </div>
+        <div class="nav-banner-info">
+          <div class="nav-turn-dist" id="navTurnDist">500 m</div>
+          <div class="nav-street" id="navStreet">Continue on MG Road</div>
+        </div>
+      </div>
+      <div class="nav-then" id="navThen">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+        Then: Turn right onto Brigade Road • 1.2 km
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FLOAT BUTTONS -->
+  <div class="right-float" id="rightFloat">
+    <div class="zoom-pair">
+      <button id="zoomIn" title="Zoom in">+</button>
+      <button id="zoomOut" title="Zoom out">−</button>
+    </div>
+    <button class="float-btn" id="followBtn" title="Center on me">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        <path d="M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+      </svg>
+      <span class="float-label">Focus</span>
+    </button>
+    <button class="float-btn" id="waypointBtn" title="Waypoints">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span class="float-label">Stops</span>
+    </button>
+    <button class="float-btn" id="stopNavBtn" title="Stop navigation" style="display:none;border-color:rgba(255,59,92,0.3);color:var(--red)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+      </svg>
+      <span class="float-label">Stop</span>
+    </button>
+  </div>
+
+  <!-- BOTTOM OVERLAY -->
+  <div class="bottom-overlay">
+    <!-- Route panel (shown when destination selected) -->
+    <div class="route-panel" id="routePanel">
+      <div class="route-panel-header">
+        <div class="route-panel-dest" id="routePanelDest">Destination</div>
+        <button class="route-panel-close" id="routePanelClose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="route-modes">
+        <button class="mode-btn active" data-mode="car">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M5 17a2 2 0 0 0 4 0M15 17a2 2 0 0 0 4 0"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+          Car
+        </button>
+        <button class="mode-btn" data-mode="bike">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M12 5h2l3 5"/><path d="M5 17 9 7l3 5"/></svg>
+          Bike
+        </button>
+        <button class="mode-btn" data-mode="walk">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4" r="1"/><path d="M9 20l.5-8L13 15l2-3 2 8"/><path d="M6.5 9.5 9 9l4 2 4-1"/></svg>
+          Walk
+        </button>
+      </div>
+      <div class="route-info-row">
+        <div>
+          <div class="route-eta-big" id="routeEtaBig">— min</div>
+          <div class="route-dist-big" id="routeDistBig">— km</div>
+        </div>
+        <span class="route-tag">FASTEST</span>
+      </div>
+      <div class="route-actions">
+        <button class="btn-go" id="startNavBtn">GO ▶</button>
+        <button class="btn-secondary" id="addStopsBtn">+ Stops</button>
+        <button class="btn-secondary" id="shareRouteBtn">Share</button>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions" id="quickActions">
+      <button class="qa-btn" id="qaNavigate">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        Navigate
+      </button>
+      <button class="qa-btn" id="qaGas">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 22V6l3-3 3 3v16"/><rect x="3" y="10" width="6" height="4"/><path d="M13 3h4l4 4v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V3z"/></svg>
+        Fuel
+      </button>
+      <button class="qa-btn" id="qaRest">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+        Rest
+      </button>
+      <button class="qa-btn sos" id="qaSOS">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        SOS
+      </button>
+      <button class="qa-btn wait" id="qaWait">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Wait for me
+      </button>
+      <button class="qa-btn" id="qaShare">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share
+      </button>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-item speed">
+        <div class="stat-value" id="statSpeed">0</div>
+        <div class="stat-label">km/h</div>
+      </div>
+      <div class="stat-item eta">
+        <div class="stat-value" id="statEta">—</div>
+        <div class="stat-label">ETA</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statDist">—</div>
+        <div class="stat-label">km left</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statRiders">4/5</div>
+        <div class="stat-label">Online</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statWeather">28°</div>
+        <div class="stat-label">°C</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIDERS PANEL -->
+  <div class="riders-panel" id="ridersPanel">
+    <div class="panel-header">
+      <div class="panel-title">Riders</div>
+      <button class="panel-close" id="ridersPanelClose">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="riders-list" id="ridersList"></div>
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div class="chat-panel" id="chatPanel">
+    <div class="panel-header">
+      <div class="panel-title">Group Chat</div>
+      <button class="panel-close" id="chatPanelClose">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Message group..." />
+      <button class="chat-send" id="chatSendBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- WAYPOINT PANEL -->
+  <div class="waypoint-panel" id="waypointPanel">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="panel-title">Stops & Waypoints</div>
+      <button class="panel-close" id="waypointPanelClose">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="wp-list" id="wpList"></div>
+    <button class="btn-secondary" id="addWpBtn" style="margin-top:8px">+ Add Waypoint</button>
+  </div>
+
+  <!-- SEARCH OVERLAY -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-overlay-header">
+      <button class="search-close" id="searchClose">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div class="search-input-wrap">
+        <svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input class="search-input" id="searchInput" placeholder="Search places, addresses…" autofocus />
+      </div>
+    </div>
+    <div class="search-tabs">
+      <button class="search-tab active" data-tab="search">Search</button>
+      <button class="search-tab" data-tab="recent">Recent</button>
+      <button class="search-tab" data-tab="nearby">Nearby</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <!-- ARRIVED OVERLAY -->
+  <div class="arrived-overlay" id="arrivedOverlay">
+    <div class="arrived-card">
+      <div class="arrived-icon">🏁</div>
+      <div class="arrived-title">You've Arrived!</div>
+      <div class="arrived-sub" id="arrivedDest">at your destination</div>
+      <button class="btn-primary" style="margin-top:20px" id="arrivedClose">Done</button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const state = {
+  groupCode: 'DEMO01',
+  groupName: 'Sunday Morning Ride',
+  currentPage: 'landing',
+  isNavigating: false,
+  followMode: true,
+  headingUp: false,
+  heading: 0,
+  speed: 0,
+  destination: null,
+  route: null,
+  currentStepIndex: 0,
+  travelMode: 'car',
+  waypoints: [],
+  mapCenter: { lat: 12.9716, lng: 77.5946 },
+  mapZoom: 14,
+  compassHeading: 0,
+  riders: [
+    { id: 'me', name: 'You', initials: 'YU', role: 'leader', online: true, speed: 0, battery: 84, lat: 12.9716, lng: 77.5946, cls: 'self' },
+    { id: 'r2', name: 'Arjun S', initials: 'AS', role: 'member', online: true, speed: 35, battery: 62, lat: 12.974, lng: 77.591, cls: 'other1' },
+    { id: 'r3', name: 'Priya K', initials: 'PK', role: 'member', online: true, speed: 28, battery: 45, lat: 12.968, lng: 77.598, cls: 'other2' },
+    { id: 'r4', name: 'Ravi M', initials: 'RM', role: 'member', online: false, speed: 0, battery: 91, lat: 12.975, lng: 77.600, cls: 'other3' },
+    { id: 'r5', name: 'Neha D', initials: 'ND', role: 'member', online: true, speed: 41, battery: 73, lat: 12.966, lng: 77.592, cls: 'other1' },
+  ],
+  chatMessages: [
+    { id: 1, sender: 'Arjun S', senderId: 'r2', text: 'On my way! 5 mins late 🏍️', time: '9:02' },
+    { id: 2, sender: 'Priya K', senderId: 'r3', text: 'All good, meet at the signal', time: '9:03' },
+    { id: 3, sender: 'me', senderId: 'me', text: "Copying that, see you there 👋", time: '9:04' },
+  ],
+  recentSearches: [
+    { name: 'Cubbon Park', address: 'Kasturba Rd, Ambedkar Veedhi, Bengaluru', type: 'park', dist: '2.1 km', lat: 12.9763, lng: 77.5929 },
+    { name: 'Lalbagh Botanical Garden', address: 'Mavalli, Bengaluru', type: 'park', dist: '3.8 km', lat: 12.9507, lng: 77.5848 },
+    { name: 'ISKCON Temple', address: 'Hare Krishna Hill, Bengaluru', type: 'temple', dist: '5.2 km', lat: 13.0094, lng: 77.5508 },
+  ],
+  nearbyPlaces: {
+    fuel: [
+      { name: 'HP Petrol Pump', address: 'MG Road, Bengaluru', dist: '0.4 km', lat: 12.9754, lng: 77.6040 },
+      { name: 'Indian Oil Station', address: 'Residency Rd, Bengaluru', dist: '1.1 km', lat: 12.9693, lng: 77.6015 },
+    ],
+    cafe: [
+      { name: 'Third Wave Coffee', address: 'Indiranagar, Bengaluru', dist: '1.8 km', lat: 12.9781, lng: 77.6408 },
+      { name: 'Blue Tokai Coffee', address: 'Church Street, Bengaluru', dist: '0.9 km', lat: 12.9743, lng: 77.6030 },
+    ],
+    hospital: [
+      { name: 'Manipal Hospital', address: 'HAL Airport Rd, Bengaluru', dist: '4.2 km', lat: 12.9592, lng: 77.6476 },
+    ]
+  },
+  navSteps: [],
+};
+
+// ═══════════════════════════════════════
+// MOCK SEARCH DATA (simulates MapMyIndia API)
+// ═══════════════════════════════════════
+const searchDb = [
+  { name: 'Indiranagar', address: '100 Feet Rd, Indiranagar, Bengaluru', type: 'area', dist: '4.1 km', lat: 12.9784, lng: 77.6408 },
+  { name: 'Koramangala', address: '5th Block, Koramangala, Bengaluru', type: 'area', dist: '3.2 km', lat: 12.9279, lng: 77.6271 },
+  { name: 'MG Road Metro', address: 'MG Road, Central Bengaluru', type: 'transit', dist: '0.7 km', lat: 12.9752, lng: 77.6090 },
+  { name: 'Bangalore Palace', address: 'Palace Rd, Vasanth Nagar, Bengaluru', type: 'landmark', dist: '2.3 km', lat: 13.0058, lng: 77.5922 },
+  { name: 'Forum Mall Koramangala', address: '21 Hosur Rd, Koramangala, Bengaluru', type: 'mall', dist: '3.9 km', lat: 12.9264, lng: 77.6228 },
+  { name: 'Electronic City', address: 'Electronic City Phase 1, Bengaluru', type: 'area', dist: '18.2 km', lat: 12.8452, lng: 77.6602 },
+  { name: 'Whitefield', address: 'Whitefield, Bengaluru', type: 'area', dist: '16.1 km', lat: 12.9698, lng: 77.7499 },
+  { name: 'Nandi Hills', address: 'Chikkaballapura, Karnataka', type: 'destination', dist: '58 km', lat: 13.3702, lng: 77.6835 },
+  { name: 'Mysore Road', address: 'Mysuru Rd, Bengaluru', type: 'road', dist: '6.7 km', lat: 12.9355, lng: 77.5116 },
+  { name: 'Bannerghatta Road', address: 'Bannerghatta, Bengaluru', type: 'road', dist: '11.3 km', lat: 12.8908, lng: 77.6011 },
+];
+
+async function searchPlacesReal(query) {
+  if (!query.trim()) return [];
+  try {
+    const me = state.riders[0];
+    const url = `https://atlas.mapmyindia.com/api/places/search/json?query=${encodeURIComponent(query)}&region=IND&location=${me.lat},${me.lng}`;
+    const res = await fetch(url, {
+      headers: { 'Authorization': `Bearer ${MMI_KEY}` }
+    });
+    const data = await res.json();
+    if (data && data.suggestedLocations) {
+      return data.suggestedLocations.slice(0, 6).map(p => ({
+        name: p.placeName || p.alternateName,
+        address: p.placeAddress || '',
+        type: 'place',
+        dist: p.distance ? (p.distance > 1000 ? (p.distance/1000).toFixed(1)+' km' : p.distance+' m') : '',
+        lat: p.latitude,
+        lng: p.longitude,
+      }));
+    }
+  } catch(e) { console.warn('Search API error, using local:', e); }
+  // Fallback to local
+  return searchDb.filter(p => p.name.toLowerCase().includes(query.toLowerCase())).slice(0,6);
+}
+
+function searchPlaces(query) {
+  if (!query.trim()) return [];
+  const q = query.toLowerCase();
+  return searchDb.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.address.toLowerCase().includes(q)
+  ).slice(0, 6);
+}
+
+// ═══════════════════════════════════════
+// REAL MAPMYINDIA MAP
+// ═══════════════════════════════════════
+const MMI_KEY = 'imdwdalssqzjypapqzuuubyfkjtkqrtkgskn';
+let mmiMap = null;
+let riderMarkers = {}; // id -> MapmyIndia Marker
+let routeLayer = null;
+let destMarker = null;
+let watchId = null;
+
+function initMap(centerLat, centerLng) {
+  // Support both old (MapmyIndia) and new (mappls) SDK names
+  const SDK = window.mappls || window.MapmyIndia;
+  if (!SDK || !SDK.Map) {
+    setTimeout(() => initMap(centerLat, centerLng), 200);
+    return;
+  }
+  mmiMap = new SDK.Map('map', {
+    center: [centerLat, centerLng],
+    zoom: 14,
+    zoomControl: false,
+    search: false,
+  });
+  mmiMap.addListener('load', () => {
+    addRiderMarkersToMap();
+    startRealGPS();
+  });
+  // Detect manual pan → disable follow mode
+  mmiMap.addListener('dragstart', () => {
+    state.followMode = false;
+    document.getElementById('followBtn').classList.remove('active');
+  });
+}
+
+function makeMarkerIcon(rider) {
+  const color = rider.cls === 'self' ? '#FF5C28'
+    : rider.cls === 'other1' ? '#00D4FF'
+    : rider.cls === 'other2' ? '#00E87A'
+    : '#FFD23F';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="16" fill="${color}" stroke="white" stroke-width="2" opacity="${rider.cls==='self'?1:0.85}"/>
+    <text x="18" y="23" text-anchor="middle" font-size="12" font-weight="bold" fill="white" font-family="Rajdhani,sans-serif">${rider.initials}</text>
+  </svg>`;
+  return 'data:image/svg+xml;base64,' + btoa(svg);
+}
+
+function getSDK() { return window.mappls || window.MapmyIndia; }
+
+function addRiderMarkersToMap() {
+  const SDK = getSDK();
+  if (!mmiMap || !SDK) return;
+  state.riders.forEach(r => {
+    const marker = new SDK.Marker({
+      map: mmiMap,
+      position: { lat: r.lat, lng: r.lng },
+      icon: makeMarkerIcon(r),
+      popupHtml: `<div style="font-family:DM Sans,sans-serif;padding:4px 8px;min-width:120px">
+        <div style="font-weight:700;font-size:13px">${r.name}</div>
+        <div style="font-size:11px;color:#7A8BAD;margin-top:2px">${r.speed} km/h · 🔋${r.battery}%</div>
+      </div>`,
+      popupOptions: { closeButton: false, offset: { bottom: [0, -20] } }
+    });
+    marker.addListener('click', () => marker.openPopup());
+    riderMarkers[r.id] = marker;
+  });
+}
+
+function updateRiderMarkers() {
+  if (!mmiMap) return;
+  state.riders.forEach(r => {
+    const m = riderMarkers[r.id];
+    if (m) {
+      m.setPosition({ lat: r.lat, lng: r.lng });
+      m.setIcon(makeMarkerIcon(r));
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+// REAL GPS via browser
+// ═══════════════════════════════════════
+let speedReadings = [];
+function startRealGPS() {
+  if (!navigator.geolocation) { startSimGPS(); return; }
+  watchId = navigator.geolocation.watchPosition(pos => {
+    const { latitude, longitude, speed, heading, accuracy } = pos.coords;
+    const me = state.riders[0];
+    me.lat = latitude;
+    me.lng = longitude;
+    // Smooth speed
+    const kmh = speed ? Math.round(speed * 3.6) : 0;
+    speedReadings.push(kmh);
+    if (speedReadings.length > 5) speedReadings.shift();
+    me.speed = Math.round(speedReadings.reduce((a,b)=>a+b,0)/speedReadings.length);
+    if (heading != null) state.heading = heading;
+    document.getElementById('statSpeed').textContent = me.speed;
+    updateRiderMarkers();
+    if (state.followMode && mmiMap) {
+      mmiMap.setCenter([latitude, longitude]);
+      if (state.headingUp) mmiMap.setBearing(state.heading);
+    }
+    checkArrival();
+    updateCompass();
+  }, err => {
+    console.warn('GPS error, using simulation:', err.message);
+    startSimGPS();
+  }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 });
+}
+
+let simTimer;
+function startSimGPS() {
+  clearInterval(simTimer);
+  let t = 0;
+  simTimer = setInterval(() => {
+    t += 0.02;
+    const me = state.riders[0];
+    if (state.isNavigating) {
+      me.lat += 0.00003 * Math.cos(t);
+      me.lng += 0.00004 * Math.sin(t * 0.7);
+      me.speed = 28 + Math.round(Math.sin(t) * 8);
+      state.heading = (state.heading + 2) % 360;
+    } else { me.speed = 0; }
+    state.riders.slice(1).forEach(r => {
+      if (r.online) {
+        r.lat += (Math.random()-0.5)*0.00005;
+        r.lng += (Math.random()-0.5)*0.00005;
+        r.speed = Math.max(0, r.speed + Math.round((Math.random()-0.5)*4));
+      }
+    });
+    document.getElementById('statSpeed').textContent = me.speed;
+    updateRiderMarkers();
+    if (state.followMode && mmiMap) mmiMap.setCenter([me.lat, me.lng]);
+    checkArrival();
+    updateCompass();
+  }, 500);
+}
+
+function startGeoSimulation() {
+  // Called when entering session — map init triggers GPS
+}
+
+function updateCompass() {
+  if (state.headingUp) {
+    document.getElementById('compassN').style.transform = `rotate(${-state.heading}deg)`;
+  } else {
+    document.getElementById('compassN').style.transform = '';
+  }
+}
+
+// ═══════════════════════════════════════
+// REAL MAPMYINDIA ROUTE API
+// ═══════════════════════════════════════
+function calculateRoute(dest) {
+  // Fallback distances while API loads
+  const me = state.riders[0];
+  const distKm = Math.sqrt(
+    Math.pow((dest.lat - me.lat)*111,2)+Math.pow((dest.lng-me.lng)*88,2)
+  ).toFixed(1);
+  const durationMin = Math.round(distKm * 3.2);
+  return { distKm, durationMin, steps: [] };
+}
+
+async function fetchRealRoute(dest) {
+  const me = state.riders[0];
+  const url = `https://apis.mapmyindia.com/advancedmaps/v1/${MMI_KEY}/route_adv/driving/${me.lng},${me.lat};${dest.lng},${dest.lat}?geometries=polyline&steps=true&overview=full`;
+  try {
+    document.getElementById('loadingIndicator').classList.add('visible');
+    const res = await fetch(url);
+    const data = await res.json();
+    document.getElementById('loadingIndicator').classList.remove('visible');
+    if (data && data.routes && data.routes[0]) {
+      const route = data.routes[0];
+      const distKm = (route.distance / 1000).toFixed(1);
+      const durationMin = Math.round(route.duration / 60);
+      // Parse steps
+      const steps = [];
+      if (route.legs && route.legs[0] && route.legs[0].steps) {
+        route.legs[0].steps.forEach(s => {
+          const turn = s.maneuver.type === 'turn'
+            ? (s.maneuver.modifier || 'straight')
+            : s.maneuver.type === 'arrive' ? 'arrive' : 'straight';
+          steps.push({
+            instruction: s.maneuver.instruction || s.name || 'Continue',
+            distance: s.distance > 1000 ? (s.distance/1000).toFixed(1)+' km' : Math.round(s.distance)+' m',
+            turn: turn.includes('left') ? 'left' : turn.includes('right') ? 'right' : turn === 'arrive' ? 'arrive' : 'straight',
+            street: s.name || ''
+          });
+        });
+      }
+      if (steps.length === 0) steps.push(
+        { instruction: 'Head towards ' + dest.name, distance: distKm + ' km', turn: 'straight', street: '' },
+        { instruction: 'Arrive at ' + dest.name, distance: '0 m', turn: 'arrive', street: dest.name }
+      );
+      // Draw polyline on map
+      drawRoutePolyline(route.geometry);
+      return { distKm, durationMin, steps };
+    }
+  } catch(e) {
+    document.getElementById('loadingIndicator').classList.remove('visible');
+    console.warn('Route API error:', e);
+  }
+  return calculateRoute(dest);
+}
+
+function drawRoutePolyline(encodedGeometry) {
+  const SDK = getSDK();
+  if (!mmiMap || !SDK) return;
+  if (routeLayer) { try { mmiMap.removeLayer(routeLayer); } catch(e){} }
+  if (!encodedGeometry) return;
+  const coords = decodePolyline(encodedGeometry);
+  routeLayer = new SDK.Polyline({
+    map: mmiMap,
+    path: coords,
+    strokeColor: '#FF5C28',
+    strokeOpacity: 0.9,
+    strokeWeight: 5,
+  });
+}
+
+function decodePolyline(encoded) {
+  const coords = []; let index = 0, lat = 0, lng = 0;
+  while (index < encoded.length) {
+    let b, shift = 0, result = 0;
+    do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+    shift = 0; result = 0;
+    do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+    coords.push({ lat: lat/1e5, lng: lng/1e5 });
+  }
+  return coords;
+}
+
+function clearRoute() {
+  if (routeLayer && mmiMap) { try { mmiMap.removeLayer(routeLayer); } catch(e){} routeLayer = null; }
+  if (destMarker && mmiMap) { try { destMarker.remove(); } catch(e){} destMarker = null; }
+}
+
+async function setDestination(place) {
+  state.destination = place;
+  state.currentStepIndex = 0;
+  // Update UI with fallback values first
+  const fallback = calculateRoute(place);
+  updateRouteUI(place, fallback);
+  // Then fetch real route
+  const route = await fetchRealRoute(place);
+  state.route = route;
+  state.navSteps = route.steps;
+  updateRouteUI(place, route);
+  // Add destination marker
+  if (mmiMap) {
+    const SDK = getSDK();
+    if (destMarker) { try { destMarker.remove(); } catch(e){} }
+    destMarker = new SDK.Marker({
+      map: mmiMap,
+      position: { lat: place.lat, lng: place.lng },
+      popupHtml: `<b>${place.name}</b>`,
+    });
+  }
+  closeSearchOverlay();
+  showToast('📍 Route set to ' + place.name, 'info');
+}
+
+function updateRouteUI(place, route) {
+  document.getElementById('searchBarLabel').style.display = 'none';
+  const destSpan = document.getElementById('searchBarDest');
+  destSpan.textContent = place.name;
+  destSpan.classList.add('visible');
+  document.getElementById('routePanelDest').textContent = place.name;
+  document.getElementById('routeEtaBig').textContent = route.durationMin + ' min';
+  document.getElementById('routeDistBig').textContent = route.distKm + ' km';
+  document.getElementById('etaTime').textContent = route.durationMin + ' min';
+  document.getElementById('etaDist').textContent = route.distKm + ' km';
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + parseInt(route.durationMin));
+  document.getElementById('etaArrival').textContent = now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('statEta').textContent = route.durationMin + 'm';
+  document.getElementById('statDist').textContent = route.distKm;
+  document.getElementById('routePanel').classList.add('visible');
+  document.getElementById('etaPill').classList.add('visible');
+}
+
+function updateRoute() { /* handled by MapMyIndia polyline now */ }
+
+function checkArrival() {
+  if (!state.isNavigating || !state.destination) return;
+  const me = state.riders[0];
+  const dlat = Math.abs(me.lat - state.destination.lat);
+  const dlng = Math.abs(me.lng - state.destination.lng);
+  if (dlat < 0.001 && dlng < 0.001) {
+    stopNavigation();
+    document.getElementById('arrivedDest').textContent = 'at ' + state.destination.name;
+    document.getElementById('arrivedOverlay').classList.add('open');
+  }
+}
+
+function startNavigation() {
+  if (!state.destination) return;
+  state.isNavigating = true;
+  state.currentStepIndex = 0;
+  document.getElementById('routePanel').classList.remove('visible');
+  document.getElementById('navBanner').classList.add('active');
+  document.getElementById('stopNavBtn').style.display = 'flex';
+  document.getElementById('quickActions').style.display = 'none';
+  updateNavBanner();
+  showToast('🧭 Navigation started', 'info');
+}
+
+function stopNavigation() {
+  state.isNavigating = false;
+  document.getElementById('navBanner').classList.remove('active');
+  document.getElementById('stopNavBtn').style.display = 'none';
+  document.getElementById('quickActions').style.display = 'flex';
+  if (state.destination) {
+    document.getElementById('routePanel').classList.add('visible');
+  }
+}
+
+function updateNavBanner() {
+  if (!state.navSteps.length) return;
+  const step = state.navSteps[state.currentStepIndex];
+  document.getElementById('navTurnDist').textContent = step.distance;
+  document.getElementById('navStreet').textContent = step.instruction;
+  // Arrow direction
+  const arrowSvg = document.getElementById('navArrow');
+  const arrows = {
+    straight: '<polyline points="12 5 12 19"/><polyline points="19 12 12 5 5 12"/>',
+    left: '<polyline points="19 12 5 12"/><polyline points="12 5 5 12 12 19"/>',
+    right: '<polyline points="5 12 19 12"/><polyline points="12 5 19 12 12 19"/>',
+    arrive: '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  };
+  arrowSvg.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${arrows[step.turn] || arrows.straight}</svg>`;
+  // Then row
+  const nextStep = state.navSteps[state.currentStepIndex + 1];
+  if (nextStep) {
+    document.getElementById('navThen').style.display = 'flex';
+    document.getElementById('navThen').innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>Then: ${nextStep.instruction} • ${nextStep.distance}`;
+  } else {
+    document.getElementById('navThen').style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════
+// RIDERS PANEL
+// ═══════════════════════════════════════
+function renderRidersList() {
+  const list = document.getElementById('ridersList');
+  list.innerHTML = '';
+  state.riders.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'rider-item';
+    div.innerHTML = `
+      <div class="rider-avatar ${r.cls}">
+        ${r.initials}
+        <span class="rider-online-dot ${r.online ? 'online' : 'offline'}"></span>
+      </div>
+      <div class="rider-details">
+        <div class="rider-name">${r.name} ${r.id === 'me' ? '(You)' : ''}</div>
+        <div class="rider-stats-row">
+          <span class="rider-stat">🏎 ${r.speed} km/h</span>
+          <span class="rider-stat">🔋 ${r.battery}%</span>
+          <span class="rider-stat" style="color:${r.online ? 'var(--green)' : 'var(--text-muted)'}">● ${r.online ? 'Online' : 'Offline'}</span>
+        </div>
+      </div>
+      ${r.role === 'leader' ? '<span class="rider-role leader">LEAD</span>' : ''}
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════
+function renderChat() {
+  const container = document.getElementById('chatMessages');
+  container.innerHTML = '';
+  state.chatMessages.forEach(m => {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${m.senderId === 'me' ? 'me' : 'other'}`;
+    div.innerHTML = `
+      ${m.senderId !== 'me' ? `<div class="chat-sender">${m.sender}</div>` : ''}
+      <div class="chat-bubble">${m.text}</div>
+    `;
+    container.appendChild(div);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendChatMessage(text) {
+  if (!text.trim()) return;
+  state.chatMessages.push({
+    id: Date.now(), sender: 'You', senderId: 'me',
+    text: text.trim(), time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+  });
+  renderChat();
+  document.getElementById('chatInput').value = '';
+  // Auto-reply after delay
+  setTimeout(() => {
+    const replies = ['👍', 'Roger that!', 'On my way!', 'See you there 🏍️', 'Copy!', '🤙'];
+    const sender = state.riders[1 + Math.floor(Math.random() * 4)];
+    if (sender && sender.online) {
+      state.chatMessages.push({
+        id: Date.now(), sender: sender.name, senderId: sender.id,
+        text: replies[Math.floor(Math.random() * replies.length)], time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+      });
+      renderChat();
+      if (!document.getElementById('chatPanel').classList.contains('open')) {
+        document.getElementById('chatBadge').style.display = 'flex';
+      }
+    }
+  }, 1200 + Math.random() * 2000);
+}
+
+// ═══════════════════════════════════════
+// WAYPOINTS
+// ═══════════════════════════════════════
+const wpIcons = { fuel: '⛽', rest: '☕', scenic: '📸', custom: '📍' };
+const defaultWPs = [
+  { name: 'Fuel Stop — HP', type: 'fuel', lat: 12.974, lng: 77.598 },
+  { name: 'Coffee Break', type: 'rest', lat: 12.970, lng: 77.601 },
+];
+
+function renderWaypoints() {
+  const list = document.getElementById('wpList');
+  list.innerHTML = '';
+  if (state.waypoints.length === 0) {
+    list.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0">No stops added yet</div>';
+    return;
+  }
+  state.waypoints.forEach((wp, i) => {
+    const div = document.createElement('div');
+    div.className = 'wp-item';
+    div.innerHTML = `
+      <div class="wp-icon" style="background:var(--bg-hover)">${wpIcons[wp.type] || '📍'}</div>
+      <div style="flex:1">
+        <div class="wp-name">${wp.name}</div>
+        <div class="wp-type">${wp.type.charAt(0).toUpperCase() + wp.type.slice(1)}</div>
+      </div>
+      <button class="wp-remove" data-i="${i}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    `;
+    div.querySelector('.wp-remove').addEventListener('click', () => {
+      state.waypoints.splice(i, 1);
+      renderWaypoints();
+    });
+    list.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════
+// SEARCH OVERLAY
+// ═══════════════════════════════════════
+let searchTab = 'search';
+
+function openSearchOverlay() {
+  document.getElementById('searchOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('searchInput').focus(), 100);
+  renderSearchTab('search');
+}
+function closeSearchOverlay() {
+  document.getElementById('searchOverlay').classList.remove('open');
+  document.getElementById('searchInput').value = '';
+}
+
+async function renderSearchTab(tab) {
+  searchTab = tab;
+  document.querySelectorAll('.search-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  const results = document.getElementById('searchResults');
+  results.innerHTML = '';
+  if (tab === 'search') {
+    const query = document.getElementById('searchInput').value;
+    if (query.length > 1) {
+      results.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:12px">Searching…</div>';
+      const items = await searchPlacesReal(query);
+      results.innerHTML = '';
+      renderSearchItems(results, items.length ? items : searchDb.slice(0,5), items.length ? 'Results' : 'Suggestions');
+    } else {
+      renderSearchItems(results, searchDb.slice(0, 5), 'Suggestions');
+    }
+  } else if (tab === 'recent') {
+    renderSearchItems(results, state.recentSearches, 'Recent Destinations');
+  } else if (tab === 'nearby') {
+    renderNearby(results);
+  }
+}
+
+function renderSearchItems(container, items, label) {
+  if (label) {
+    const h = document.createElement('div');
+    h.className = 'search-category-header';
+    h.textContent = label;
+    container.appendChild(h);
+  }
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'search-result-item';
+    const icons = { park:'🌳', temple:'🛕', transit:'🚇', landmark:'🏛', mall:'🏬', area:'📍', road:'🛣', destination:'🏔', fuel:'⛽', cafe:'☕', hospital:'🏥' };
+    div.innerHTML = `
+      <div class="search-result-icon">${icons[item.type] || '📍'}</div>
+      <div class="search-result-text">
+        <div class="search-result-name">${item.name}</div>
+        <div class="search-result-addr">${item.address}</div>
+      </div>
+      <div class="search-result-dist">${item.dist}</div>
+    `;
+    div.addEventListener('click', () => setDestination(item));
+    container.appendChild(div);
+  });
+}
+
+function renderNearby(container) {
+  [
+    { label: '⛽ Fuel / Petrol', items: state.nearbyPlaces.fuel, type: 'fuel' },
+    { label: '☕ Cafés & Rest Stops', items: state.nearbyPlaces.cafe, type: 'cafe' },
+    { label: '🏥 Hospitals', items: state.nearbyPlaces.hospital, type: 'hospital' },
+  ].forEach(cat => {
+    const h = document.createElement('div');
+    h.className = 'search-category-header';
+    h.textContent = cat.label;
+    container.appendChild(h);
+    cat.items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'search-result-item';
+      div.innerHTML = `
+        <div class="search-result-icon" style="font-size:18px">${cat.label.split(' ')[0]}</div>
+        <div class="search-result-text">
+          <div class="search-result-name">${item.name}</div>
+          <div class="search-result-addr">${item.address}</div>
+        </div>
+        <div class="search-result-dist">${item.dist}</div>
+      `;
+      div.addEventListener('click', () => setDestination({ ...item, type: cat.type }));
+      container.appendChild(div);
+    });
+  });
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function goToSession(code) {
+  state.groupCode = code || 'DEMO01';
+  document.getElementById('groupCode').textContent = state.groupCode;
+  document.getElementById('groupName').textContent = state.groupName;
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('session').classList.add('active');
+  state.currentPage = 'session';
+  renderRidersList();
+  renderChat();
+  renderWaypoints();
+  // Init MapMyIndia map after DOM is visible
+  setTimeout(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        state.riders[0].lat = latitude;
+        state.riders[0].lng = longitude;
+        state.mapCenter = { lat: latitude, lng: longitude };
+        initMap(latitude, longitude);
+      }, () => {
+        initMap(state.mapCenter.lat, state.mapCenter.lng);
+      });
+    } else {
+      initMap(state.mapCenter.lat, state.mapCenter.lng);
+    }
+  }, 100);
+  showToast('📡 Connected to group ' + state.groupCode, 'info');
+  setTimeout(() => { document.getElementById('chatBadge').style.display = 'flex'; }, 3000);
+}
+
+function goToLanding() {
+  if (watchId) navigator.geolocation.clearWatch(watchId);
+  clearInterval(simTimer);
+  document.getElementById('session').classList.remove('active');
+  document.getElementById('landing').style.display = 'flex';
+  state.currentPage = 'landing';
+  state.isNavigating = false;
+  state.destination = null;
+  state.route = null;
+  mmiMap = null;
+  riderMarkers = {};
+}
+
+// ═══════════════════════════════════════
+// EVENT LISTENERS
+// ═══════════════════════════════════════
+
+// Landing
+document.getElementById('createRideBtn').addEventListener('click', () => {
+  const code = Math.random().toString(36).substr(2, 6).toUpperCase();
+  state.groupName = 'My Group Ride';
+  goToSession(code);
+});
+
+document.getElementById('joinBtn').addEventListener('click', () => {
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  if (code.length >= 4) {
+    goToSession(code);
+  } else {
+    document.getElementById('codeInput').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('codeInput').style.borderColor = '', 1200);
+  }
+});
+
+document.getElementById('codeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('joinBtn').click();
+});
+
+// Session back
+document.getElementById('backBtn').addEventListener('click', goToLanding);
+
+// Search
+document.getElementById('searchBarBtn').addEventListener('click', openSearchOverlay);
+document.getElementById('searchClose').addEventListener('click', closeSearchOverlay);
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  if (searchTab === 'search') renderSearchTab('search');
+});
+
+document.querySelectorAll('.search-tab').forEach(tab => {
+  tab.addEventListener('click', () => renderSearchTab(tab.dataset.tab));
+});
+
+// Route panel
+document.getElementById('routePanelClose').addEventListener('click', () => {
+  document.getElementById('routePanel').classList.remove('visible');
+  document.getElementById('route-svg').classList.remove('visible');
+  document.getElementById('etaPill').classList.remove('visible');
+  state.destination = null;
+  document.getElementById('searchBarLabel').style.display = '';
+  document.getElementById('searchBarDest').classList.remove('visible');
+  document.getElementById('statEta').textContent = '—';
+  document.getElementById('statDist').textContent = '—';
+});
+
+document.getElementById('startNavBtn').addEventListener('click', startNavigation);
+
+document.getElementById('addStopsBtn').addEventListener('click', () => {
+  state.waypoints = [...defaultWPs];
+  renderWaypoints();
+  document.getElementById('waypointPanel').classList.add('open');
+});
+
+document.getElementById('shareRouteBtn').addEventListener('click', () => {
+  const link = `rideTogether://join?code=${state.groupCode}`;
+  showToast('📋 Group link copied: ' + state.groupCode, 'info');
+});
+
+// Stop navigation
+document.getElementById('stopNavBtn').addEventListener('click', stopNavigation);
+
+// Mode buttons
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.travelMode = btn.dataset.mode;
+  });
+});
+
+// Right float buttons
+document.getElementById('followBtn').addEventListener('click', () => {
+  state.followMode = !state.followMode;
+  document.getElementById('followBtn').classList.toggle('active', state.followMode);
+  if (state.followMode && mmiMap) {
+    const me = state.riders[0];
+    mmiMap.setCenter([me.lat, me.lng]);
+  }
+  showToast(state.followMode ? '📍 Follow mode on' : '🗺 Free look mode', 'info');
+});
+
+document.getElementById('compassBtn').addEventListener('click', () => {
+  state.headingUp = !state.headingUp;
+  document.getElementById('compassBtn').classList.toggle('active', state.headingUp);
+  showToast(state.headingUp ? '🧭 Heading up' : '🧭 North up', 'info');
+});
+
+document.getElementById('zoomIn').addEventListener('click', () => {
+  if (mmiMap) mmiMap.setZoom(mmiMap.getZoom() + 1);
+});
+document.getElementById('zoomOut').addEventListener('click', () => {
+  if (mmiMap) mmiMap.setZoom(mmiMap.getZoom() - 1);
+});
+
+document.getElementById('waypointBtn').addEventListener('click', () => {
+  document.getElementById('waypointPanel').classList.add('open');
+  renderWaypoints();
+});
+document.getElementById('waypointPanelClose').addEventListener('click', () => {
+  document.getElementById('waypointPanel').classList.remove('open');
+});
+
+// Riders panel
+document.getElementById('ridersBtn').addEventListener('click', () => {
+  const panel = document.getElementById('ridersPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) renderRidersList();
+  document.getElementById('ridersBtn').classList.toggle('active', panel.classList.contains('open'));
+});
+document.getElementById('ridersPanelClose').addEventListener('click', () => {
+  document.getElementById('ridersPanel').classList.remove('open');
+  document.getElementById('ridersBtn').classList.remove('active');
+});
+
+// Chat panel
+document.getElementById('chatBtn').addEventListener('click', () => {
+  const panel = document.getElementById('chatPanel');
+  panel.classList.toggle('open');
+  document.getElementById('chatBtn').classList.toggle('active', panel.classList.contains('open'));
+  if (panel.classList.contains('open')) {
+    renderChat();
+    document.getElementById('chatBadge').style.display = 'none';
+  }
+});
+document.getElementById('chatPanelClose').addEventListener('click', () => {
+  document.getElementById('chatPanel').classList.remove('open');
+  document.getElementById('chatBtn').classList.remove('active');
+});
+
+document.getElementById('chatSendBtn').addEventListener('click', () => {
+  sendChatMessage(document.getElementById('chatInput').value);
+});
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChatMessage(document.getElementById('chatInput').value);
+});
+
+// Voice btn
+document.getElementById('voiceBtn').addEventListener('click', () => {
+  document.getElementById('voiceBtn').classList.toggle('active');
+  const on = document.getElementById('voiceBtn').classList.contains('active');
+  showToast(on ? '🎙 Voice chat joined' : '🔇 Voice chat left', 'info');
+});
+
+// Quick actions
+document.getElementById('qaNavigate').addEventListener('click', () => {
+  if (state.destination) startNavigation();
+  else openSearchOverlay();
+});
+document.getElementById('qaGas').addEventListener('click', () => {
+  openSearchOverlay();
+  setTimeout(() => {
+    document.querySelectorAll('.search-tab')[2].click();
+  }, 100);
+});
+document.getElementById('qaRest').addEventListener('click', () => {
+  openSearchOverlay();
+  setTimeout(() => {
+    document.querySelectorAll('.search-tab')[2].click();
+  }, 100);
+});
+document.getElementById('qaSOS').addEventListener('click', () => {
+  showToast('🆘 SOS sent to all group members!', 'sos');
+  document.getElementById('qaSOS').style.animation = 'ring-pulse 0.5s ease 3';
+  setTimeout(() => document.getElementById('qaSOS').style.animation = '', 2000);
+});
+document.getElementById('qaWait').addEventListener('click', () => {
+  showToast('⏳ "Wait for me" sent to group', 'wait');
+});
+document.getElementById('qaShare').addEventListener('click', () => {
+  showToast('📋 Group code copied: ' + state.groupCode, 'info');
+});
+
+// Add waypoint stub
+document.getElementById('addWpBtn').addEventListener('click', () => {
+  const types = ['fuel', 'rest', 'scenic', 'custom'];
+  const names = ['Shell Petrol Pump', 'McDonald\'s Stop', 'Viewpoint', 'Meeting Point'];
+  const i = state.waypoints.length % 4;
+  state.waypoints.push({ name: names[i], type: types[i], lat: 12.97 + Math.random() * 0.02, lng: 77.59 + Math.random() * 0.02 });
+  renderWaypoints();
+});
+
+// Arrived close
+document.getElementById('arrivedClose').addEventListener('click', () => {
+  document.getElementById('arrivedOverlay').classList.remove('open');
+  stopNavigation();
+  state.destination = null;
+  document.getElementById('route-svg').classList.remove('visible');
+  document.getElementById('etaPill').classList.remove('visible');
+  document.getElementById('searchBarLabel').style.display = '';
+  document.getElementById('searchBarDest').classList.remove('visible');
+  document.getElementById('routePanel').classList.remove('visible');
+  document.getElementById('statEta').textContent = '—';
+  document.getElementById('statDist').textContent = '—';
+});
+
+// Close popups on map click
+document.getElementById('map').addEventListener('click', () => {
+  document.querySelectorAll('.rider-popup.open').forEach(p => p.classList.remove('open'));
+  state.followMode = false;
+  document.getElementById('followBtn').classList.remove('active');
+});
+
+// Check URL params
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) {
+    document.getElementById('codeInput').value = code;
+    setTimeout(() => goToSession(code), 300);
+  }
+  // Auto-resize SVG on window resize
+  window.addEventListener('resize', () => {
+    updateRiderMarkers();
+    updateRoute();
+  });
+});
+
+// ═══════════════════════════════════════
+// DEMO: show landing initially
+// ═══════════════════════════════════════
+// Auto-demo after 5s if no interaction
+let demoTimer = setTimeout(() => {
+  if (state.currentPage === 'landing') {
+    state.groupName = 'Sunday Morning Ride';
+    goToSession('DEMO01');
+  }
+}, 8000);
+
+document.getElementById('createRideBtn').addEventListener('mousedown', () => clearTimeout(demoTimer), { once: true });
+document.getElementById('joinBtn').addEventListener('mousedown', () => clearTimeout(demoTimer), { once: true });
+</script>
+</body>
+</html>
